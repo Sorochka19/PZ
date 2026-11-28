@@ -34,4 +34,10 @@ install(TARGETS data_filter reset_client
   DESTINATION lib/${PROJECT_NAME}
 )
 
+add_executable(p_controller_sim src/p_controller_sim.cpp)
+ament_target_dependencies(p_controller_sim rclcpp std_msgs)
+
+install(TARGETS p_controller_sim
+  DESTINATION lib/${PROJECT_NAME}
+)
 ament_package()
