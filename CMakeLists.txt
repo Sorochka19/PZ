@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.8)
-project(my_cpp_pkg)
+project(lab2_pkg)
 
 if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
@@ -8,11 +8,9 @@ endif()
 # find dependencies
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
-find_package(rclcpp_components REQUIRED)
-find_package(rclcpp_lifecycle REQUIRED)
-add_library(my_component SHARED src/my_component.cpp)
-ament_target_dependencies(my_component rclcpp rclcpp_components)
-rclcpp_components_register_nodes(my_component "my_namespace::MyComponent")
+find_package(std_msgs REQUIRED)
+find_package(rclcpp_action REQUIRED)
+find_package(lab2_interfaces REQUIRED)
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
@@ -26,10 +24,20 @@ if(BUILD_TESTING)
   ament_lint_auto_find_test_dependencies()
 endif()
 
-ament_package()
-add_executable(lifecycle_nodes src/lifecycle_nodes.cpp)
-ament_target_dependencies(lifecycle_nodes rclcpp rclcpp_lifecycle)
+add_executable(data_filter src/data_filter.cpp)
+ament_target_dependencies(data_filter rclcpp std_msgs rclcpp_action lab2_interfaces)
 
-install(TARGETS my_component lifecycle_nodes
+add_executable(reset_client src/reset_client.cpp)
+ament_target_dependencies(reset_client rclcpp lab2_interfaces)
+
+install(TARGETS data_filter reset_client
   DESTINATION lib/${PROJECT_NAME}
 )
+
+add_executable(p_controller_sim src/p_controller_sim.cpp)
+ament_target_dependencies(p_controller_sim rclcpp std_msgs)
+
+install(TARGETS p_controller_sim
+  DESTINATION lib/${PROJECT_NAME}
+)
+ament_package()
